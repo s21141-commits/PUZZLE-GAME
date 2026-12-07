@@ -5,7 +5,7 @@
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#cfe9f2;font-family:Georgia,'Noto Serif KR',serif}
-#c{display:block;width:100vw;height:100vh;touch-action:none}
+#c{position:fixed;left:0;top:0;display:block;touch-action:none}
 #cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 0 6px rgba(0,0,0,.45);pointer-events:none}
 #hint{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);padding:10px 18px;border-radius:20px;background:rgba(30,40,50,.5);color:#fff;font-size:14px;pointer-events:none;transition:opacity 1.6s;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
 #fx{position:fixed;inset:0;pointer-events:none;opacity:0;background:#fff3b8}
@@ -22,8 +22,8 @@ const cv=document.getElementById('c');
 if(typeof THREE==='undefined'){document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#6a4630;font-size:18px;text-align:center;padding:20px;line-height:1.7">3D 라이브러리를 불러오지 못했어요.<br>인터넷 연결을 확인하고 다시 열어 주세요.</div>');throw new Error('three missing')}
 let W=innerWidth,H=innerHeight,ctx=null;
 const N=64,AM='#e8890c',SQC=['#ff7aa8','#6ad0ff'],EYE=1.05,FOV=66;
-const CFG=[[{L:1,c:3,r:3,dots:4,sq:0,tri:0,min:8},{L:1,c:3,r:3,dots:0,sq:4,tri:0,min:8},{L:1,c:4,r:3,dots:3,sq:3,tri:0,min:10},{L:1,c:4,r:4,dots:3,sq:5,tri:0,min:12},{L:1,c:4,r:4,dots:2,sq:4,tri:3,min:12},{L:1,c:4,r:4,dots:3,sq:5,tri:4,min:14},{L:1,c:4,r:4,dots:4,sq:6,tri:3,min:14},{L:1,c:4,r:4,dots:3,sq:6,tri:4,min:14},{L:1,c:4,r:4,dots:4,sq:6,tri:4,min:16}],
- [{L:2,c:3,r:3,np:2,dots:4,sq:0,tri:0,min:12},{L:2,c:4,r:3,np:2,dots:3,sq:5,tri:0,min:14},{L:2,c:4,r:4,np:3,dots:3,sq:5,tri:3,min:16},{L:2,c:4,r:4,np:3,dots:4,sq:6,tri:4,min:18},{L:2,c:4,r:4,np:3,dots:4,sq:6,tri:4,min:20}]];
+const CFG=[[{L:1,c:5,r:5,dots:7,sq:0,tri:0,min:16},{L:1,c:5,r:5,dots:0,sq:7,tri:0,min:16},{L:1,c:5,r:5,dots:5,sq:5,tri:0,min:18},{L:1,c:5,r:5,dots:4,sq:8,tri:0,min:18},{L:1,c:5,r:5,dots:3,sq:6,tri:5,min:18},{L:1,c:5,r:5,dots:4,sq:7,tri:6,min:20},{L:1,c:5,r:5,dots:5,sq:8,tri:5,min:20},{L:1,c:5,r:5,dots:5,sq:8,tri:7,min:20},{L:1,c:7,r:7,dots:6,sq:8,tri:8,min:30}],
+ [{lat:1,n:3,dots:3,marks:3,gaps:5,min:12},{lat:1,n:3,dots:4,marks:4,gaps:8,min:16},{lat:1,n:3,dots:5,marks:5,gaps:10,min:20},{lat:1,n:4,dots:5,marks:5,gaps:14,min:24},{lat:1,n:4,dots:6,marks:6,gaps:18,min:30}]];
 const NCFG=[{L:1,c:3,r:3,dots:3,sq:3,tri:0,min:8},{L:1,c:4,r:3,dots:3,sq:4,tri:0,min:10},{L:1,c:4,r:4,dots:4,sq:5,tri:0,min:12}];
 const rnd=n=>Math.random()*n|0,shuf=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const K=(l,x,y)=>l*100+y*10+x,CK=K;
@@ -66,9 +66,38 @@ function gen(o){
  shuf(path.slice(1,-1)).slice(0,o.dots).forEach(n=>P.dots.add(K(...n)));
  const byR={};for(const k in R)(byR[R[k]]=byR[R[k]]||[]).push(k);
  const ids=Object.keys(byR),rc={};ids.forEach(i=>rc[i]=rnd(2));if(ids.length>1&&ids.every(i=>rc[i]==rc[ids[0]]))rc[ids[0]]^=1;
- let n=0;for(let pass=0;pass<4&&n<o.sq;pass++)shuf(ids.slice()).forEach(i=>{if(n>=o.sq)return;const c=byR[i].filter(k=>P.sq[k]===undefined);if(!c.length)return;P.sq[c[rnd(c.length)]]=rc[i];n++});
+ let n=0;for(let pass=0;pass<10&&n<o.sq;pass++)shuf(ids.slice()).forEach(i=>{if(n>=o.sq)return;const c=byR[i].filter(k=>P.sq[k]===undefined);if(!c.length)return;P.sq[c[rnd(c.length)]]=rc[i];n++});
  const tc=[];for(const k in R){const l=k/100|0,cy=(k%100)/10|0,cx=k%10,m=cellEdges(l,cx,cy,E);if(m>=1&&m<=3&&P.sq[k]===undefined)tc.push([k,m])}
  shuf(tc).slice(0,o.tri).forEach(([k,m])=>P.tri[k]=m);
+ P.path0=path;return P}
+/* ================= 3D lattice puzzles (chapter 2) ================= */
+const KL=(x,y,z)=>z*100+y*10+x,ekL=(a,b)=>a<b?a+'-'+b:b+'-'+a,DIR6=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+const latNbrs=(P,h)=>{const o=[];for(const d of DIR6){const x=h[0]+d[0],y=h[1]+d[1],z=h[2]+d[2];if(x<0||y<0||z<0||x>P.n||y>P.n||z>P.n)continue;o.push([x,y,z])}return o};
+function cellEdgesL(x,y,z,pe){let c=0;for(const a of[0,1])for(const b of[0,1]){
+ if(pe.has(ekL(KL(x,y+a,z+b),KL(x+1,y+a,z+b))))c++;
+ if(pe.has(ekL(KL(x+a,y,z+b),KL(x+a,y+1,z+b))))c++;
+ if(pe.has(ekL(KL(x+a,y+b,z),KL(x+a,y+b,z+1))))c++}return c}
+const pathEdges=path=>{const pe=new Set();for(let i=1;i<path.length;i++)pe.add(ekL(KL(...path[i-1]),KL(...path[i])));return pe};
+function checkLat(P,path){
+ if(!path.length)return false;const s=path[0],e=path[path.length-1];if(s.join()!=P.start.join()||e.join()!=P.end.join())return false;
+ const seen=new Set();
+ for(let i=0;i<path.length;i++){const k=KL(...path[i]);if(seen.has(k))return false;seen.add(k);if(i){const a=path[i-1],b=path[i];if(Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])+Math.abs(a[2]-b[2])!=1)return false;if(P.gaps.has(ekL(KL(...a),KL(...b))))return false}}
+ for(const d of P.dots)if(!seen.has(d))return false;
+ const pe=pathEdges(path);for(const k in P.cnt){const x=k%10,y=(k/10|0)%10,z=k/100|0;if(cellEdgesL(x,y,z,pe)!=P.cnt[k])return false}
+ return true}
+function genLat(o){
+ const n=o.n,P={kind:'lat',n,dots:new Set(),cnt:{},gaps:new Set(),solved:0,sol:null,start:[0,0,0],end:[n,n,n]};let path=null;
+ for(let mn=o.min;!path&&mn>=6;mn-=4)for(let tr=0;tr<200&&!path;tr++){
+  const vis=new Set([KL(0,0,0)]),pa=[[0,0,0]];let st=0;
+  const dfs=()=>{if(++st>30000)return false;const h=pa[pa.length-1];if(h[0]==n&&h[1]==n&&h[2]==n)return pa.length>=mn;
+   for(const nb of shuf(latNbrs(P,h))){const k=KL(...nb);if(vis.has(k))continue;vis.add(k);pa.push(nb);if(dfs())return true;pa.pop();vis.delete(k)}return false};
+  if(dfs())path=pa.slice()}
+ const pe=pathEdges(path);
+ shuf(path.slice(1,-1)).slice(0,o.dots).forEach(p=>P.dots.add(KL(...p)));
+ const cand=[];for(let z=0;z<n;z++)for(let y=0;y<n;y++)for(let x=0;x<n;x++){const c=cellEdgesL(x,y,z,pe);if(c>=1&&c<=4)cand.push([KL(x,y,z),c])}
+ shuf(cand).slice(0,o.marks).forEach(([k,c])=>P.cnt[k]=c);
+ const all=[];for(let z=0;z<=n;z++)for(let y=0;y<=n;y++)for(let x=0;x<=n;x++){if(x<n)all.push([KL(x,y,z),KL(x+1,y,z)]);if(y<n)all.push([KL(x,y,z),KL(x,y+1,z)]);if(z<n)all.push([KL(x,y,z),KL(x,y,z+1)])}
+ shuf(all.filter(e=>!pe.has(ekL(e[0],e[1])))).slice(0,o.gaps).forEach(e=>P.gaps.add(ekL(e[0],e[1])));
  P.path0=path;return P}
 /* ================= 2D helpers (only to paint panel textures) ================= */
 const circ=(x,y,r)=>{ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()};
@@ -174,11 +203,12 @@ function build(ph){
   NREG=9;
  }else{
   PNL=[{cx:28,cz:12,f:'N'},{cx:44,cz:12,f:'N'},{cx:mc[0],cz:mc[1],f:mf},{cx:44,cz:48,f:'N'},{cx:32,cz:32,f:'N'}];NREG=5;
+  PNL.forEach(p=>{const f=FACE[p.f];p.fx=p.cx+f.n[0];p.fz=p.cz+f.n[1];occ[I(p.fx,p.fz)]={x:p.fx,z:p.fz,k:'ped',h:.9}});
   [[16,36,26,48],[8,44,24,56],[24,48,40,58]].forEach((rg,j)=>{const d=placeNature(R,NCFG[j],rg);if(d)NATD.push(d)});
   gate([[32,29]],[0,1,2,3,...NATD.map((_,j)=>NREG+j)],'door',5.4);
  }
  /* trees */
- PNL.forEach(p=>{for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++)avoid.add(I(p.cx+dx,p.cz+dz))});
+ PNL.forEach(p=>{const rg=ph?2:1;for(let dx=-rg;dx<=rg;dx++)for(let dz=-rg;dz<=rg;dz++)avoid.add(I(p.cx+dx,p.cz+dz))});
  const free=(x,z)=>G[z]&&(G[z][x]=='.'||G[z][x]=='s')&&!occ[I(x,z)]&&!avoid.has(I(x,z))&&Math.hypot(x-32.5,z-6.5)>3&&!(x>=38&&x<=55&&z>=9&&z<=24)&&!(x>=38&&x<=55&&z>=30&&z<=44)&&!(x>=38&&x<=55&&z>=46&&z<=60)&&!(x>=27&&x<=37&&z>=27&&z<=37);
  for(let i=0;i<7;i++)for(let j=0;j<6;j++){const x=Math.round(7+2.7*i+(R()-.5)),z=Math.round(12+2.7*j+(R()-.5));if(free(x,z)&&Math.hypot(x-15,z-20)>2){TR.push({x:x+.5,z:z+.5,h:2.3+R()*.8,r:.9+R()*.3,ty:i%3});occ[I(x,z)]={x,z,k:'t',h:0}}}
  for(let n=0;n<700&&TR.length<190;n++){const x=2+rnd(60),z=2+rnd(60);if(free(x,z)&&G[z][x]=='.'){TR.push({x:x+.5,z:z+.5,h:2+R()*1.3,r:.8+R()*.45,ty:rnd(3)});occ[I(x,z)]={x,z,k:'t',h:0}}}
@@ -187,7 +217,7 @@ function build(ph){
 let panels=[],fin=false,sT=0,shifting=false,transT=0,portalO=0;
 let cam={x:32.5,z:6.5,a:0},pitch=0,tgA=0,tgP=0,keys={},lastT=0,bob=0,idleT=0;
 let active=-1,path=[],part=null,status=null,badT=0,dragP=false,frameN=0;
-let scene,camera,renderer,sun,skyMat,skyMesh,ocean,oceanBase,fireflies,ffPos,cloudGrp,starPts,beam,disc,PT=[],PTm=[],canopies=[],trunkMesh,sinkMesh,cableMats=[],SD=new THREE.Vector3(),NAT=[],dirty=new Set();
+let LATS=[],scene,camera,renderer,sun,skyMat,skyMesh,ocean,oceanBase,fireflies,ffPos,cloudGrp,starPts,beam,disc,PT=[],PTm=[],canopies=[],trunkMesh,sinkMesh,cableMats=[],SD=new THREE.Vector3(),NAT=[],dirty=new Set();
 const cl=(a,lo,hi)=>Math.max(lo,Math.min(hi,a));
 const shake=()=>{cv.classList.remove('sh');void cv.offsetWidth;cv.classList.add('sh')};
 const fx=document.getElementById('fx');
@@ -204,7 +234,7 @@ const Y=new THREE.Vector3(0,1,0);
 function orient(m,a,b,rad){const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],L=Math.hypot(dx,dy,dz)||.001;m.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);m.quaternion.setFromUnitVectors(Y,new THREE.Vector3(dx/L,dy/L,dz/L));m.scale.set(rad,L,rad)}
 function segMat(c3,mat){dummy.rotation.set(0,0,0)}
 function makeScene(){
- disposeScene();PT=[];PTm=[];canopies=[];cableMats=[];sinkMesh=null;NAT=[];dirty.clear();
+ disposeScene();PT=[];PTm=[];canopies=[];cableMats=[];sinkMesh=null;NAT=[];LATS=[];dirty.clear();
  const P=PAL[phase],fogC=new THREE.Color(P.fog[0]/255,P.fog[1]/255,P.fog[2]/255),lowEnd=(navigator.hardwareConcurrency||4)<=4||/Mobi|Android/i.test(navigator.userAgent||'');
  scene=new THREE.Scene();scene.background=fogC;scene.fog=new THREE.Fog(fogC,30,150);
  scene.add(new THREE.HemisphereLight(phase?0xbcaeff:0xd6ecff,phase?0x6e5ca0:0x9fb072,phase?.85:.9));
@@ -247,7 +277,7 @@ function makeScene(){
  for(let k=0;k<3;k++){const m=instMesh(ico,new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9,flatShading:true}),TR,(t,i,d)=>{d.position.set(t.x,t.h*.8,t.z)});
   TR.forEach((t,i)=>{m.setColorAt(i,new THREE.Color(P.can[t.ty]).multiplyScalar(.82+k*.1+((i*7)%5)/40))});m.instanceColor.needsUpdate=true;canopies.push(m);scene.add(m)}
  /* wall panels: the picture plane sits IN FRONT of the frame (bug fix) */
- PNL.forEach((p,i)=>{const f=FACE[p.f],Pz=panels[phase][i],cvs=document.createElement('canvas');cvs.width=cvs.height=512;const tex=new THREE.CanvasTexture(cvs);tex.anisotropy=8;
+ PNL.forEach((p,i)=>{if(panels[phase][i].kind=='lat'){makeLat(i,p);return}const f=FACE[p.f],Pz=panels[phase][i],cvs=document.createElement('canvas');cvs.width=cvs.height=512;const tex=new THREE.CanvasTexture(cvs);tex.anisotropy=8;
   const px=p.cx+.5+f.n[0]*(.5+.1),pz=p.cz+.5+f.n[1]*(.5+.1);
   const mesh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:tex}));mesh.position.set(px,1,pz);mesh.rotation.y=f.ry;scene.add(mesh);
   const fm=new THREE.MeshStandardMaterial({color:0x5a4c40,roughness:.8,emissive:0xffb020,emissiveIntensity:0});
@@ -275,7 +305,7 @@ function makeScene(){
   nat.ring=rg;NAT.push(nat)});
  scene.updateMatrixWorld(true);
  const cmat=()=>new THREE.MeshBasicMaterial({color:0x56646e});
- const frontOf=k=>{if(k<NREG){const p=PNL[k],f=FACE[p.f];return[p.cx+.5+f.n[0]*.85,p.cz+.5+f.n[1]*.85]}const d=NATD[k-NREG];return d?[d.V[0],d.V[1]]:[32,20]};
+ const frontOf=k=>{if(k<NREG){const p=PNL[k],f=FACE[p.f],m=phase?1.9:.85;return[p.cx+.5+f.n[0]*m,p.cz+.5+f.n[1]*m]}const d=NATD[k-NREG];return d?[d.V[0],d.V[1]]:[32,20]};
  GT.forEach(g=>g.need.forEach(k=>{const[px,pz]=frontOf(k),gx=g.cells[0][0]+.5,gz=g.cells[0][1]+.5+(g.type=='bridge'?0:-.9),m=cmat();
   const sb=(x1,z1,x2,z2)=>{const L=Math.hypot(x2-x1,z2-z1)+.09,h=Math.abs(x2-x1)>Math.abs(z2-z1),s=new THREE.Mesh(new THREE.BoxGeometry(h?L:.09,.04,h?.09:L),m);s.position.set((x1+x2)/2,.03,(z1+z2)/2);scene.add(s)};
   sb(px,pz,gx,pz);sb(gx,pz,gx,gz);cableMats.push({k,m})}));
@@ -285,6 +315,47 @@ function makeScene(){
  fireflies=new THREE.Points(fg,new THREE.PointsMaterial({color:phase?0xd0b4ff:0xffe9a0,size:.16,transparent:true,opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));fireflies.frustumCulled=false;scene.add(fireflies);
  refreshCables();
 }
+function latWorld(L,x,y,z){const n=L.P.n,s=L.sp,lx=(x-n/2)*s,ly=(y-n/2)*s,lz=(z-n/2)*s,cy=Math.cos(L.ry),sy=Math.sin(L.ry),cx=Math.cos(L.rx),sx=Math.sin(L.rx);const x1=lx*cy+lz*sy,z1=-lx*sy+lz*cy,y2=ly*cx-z1*sx,z2=ly*sx+z1*cx;return[L.pos[0]+x1,L.pos[1]+y2,L.pos[2]+z2]}
+function makeLat(i,p){
+ const P=panels[phase][i],n=P.n,sp=n==3?.34:.28,f=FACE[p.f],L={i,P,sp,rx:.42,ry:.62,pos:[p.cx+.5+f.n[0],1.62,p.cz+.5+f.n[1]],wp:{},np:{},cs:50,segs:[],pathM:new THREE.MeshBasicMaterial({color:0xfff2a0})};
+ const g=new THREE.Group();g.position.set(L.pos[0],L.pos[1],L.pos[2]);g.rotation.set(L.rx,L.ry,0);scene.add(g);
+ const loc=(x,y,z)=>[(x-n/2)*sp,(y-n/2)*sp,(z-n/2)*sp],lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+ const edges=[],nodes=[];
+ for(let z=0;z<=n;z++)for(let y=0;y<=n;y++)for(let x=0;x<=n;x++){L.wp[KL(x,y,z)]=latWorld(L,x,y,z);nodes.push(loc(x,y,z));
+  [[1,0,0],[0,1,0],[0,0,1]].forEach(d=>{const x2=x+d[0],y2=y+d[1],z2=z+d[2];if(x2>n||y2>n||z2>n)return;const a=loc(x,y,z),b=loc(x2,y2,z2);
+   if(P.gaps.has(ekL(KL(x,y,z),KL(x2,y2,z2)))){edges.push([a,lerp(a,b,.27)]);edges.push([b,lerp(b,a,.27)])}else edges.push([a,b])})}
+ L.vm=new THREE.MeshStandardMaterial({color:0x8fc4d4,emissive:0x2a4a58,emissiveIntensity:.7,roughness:.5});
+ const cyl=new THREE.CylinderGeometry(1,1,1,5),ed=new THREE.InstancedMesh(cyl,L.vm,edges.length);ed.frustumCulled=false;
+ edges.forEach((e,k)=>{const o=new THREE.Object3D();orient(o,e[0],e[1],.011);o.updateMatrix();ed.setMatrixAt(k,o.matrix)});ed.instanceMatrix.needsUpdate=true;g.add(ed);
+ const sph=new THREE.SphereGeometry(1,8,6),nm=new THREE.InstancedMesh(sph,new THREE.MeshStandardMaterial({color:0xcfe6ee,emissive:0x405a66}),nodes.length);nm.frustumCulled=false;
+ nodes.forEach((q,k)=>{const o=new THREE.Object3D();o.position.set(q[0],q[1],q[2]);o.scale.set(.022,.022,.022);o.updateMatrix();nm.setMatrixAt(k,o.matrix)});nm.instanceMatrix.needsUpdate=true;g.add(nm);
+ const dots=[...P.dots].map(k=>loc(k%10,(k/10|0)%10,k/100|0));
+ if(dots.length){const dm=new THREE.InstancedMesh(new THREE.OctahedronGeometry(1,0),new THREE.MeshStandardMaterial({color:0x10161c,emissive:0x1a1408,roughness:.4}),dots.length);dm.frustumCulled=false;
+  dots.forEach((q,k)=>{const o=new THREE.Object3D();o.position.set(q[0],q[1],q[2]);o.scale.set(.055,.055,.055);o.updateMatrix();dm.setMatrixAt(k,o.matrix)});dm.instanceMatrix.needsUpdate=true;g.add(dm)}
+ const pel=[];for(const k in P.cnt){const x=k%10,y=(k/10|0)%10,z=k/100|0,c=loc(x+.5,y+.5,z+.5),cnt=P.cnt[k],off=[[0,0,0]],pat={1:[[0,0,0]],2:[[-.05,0,0],[.05,0,0]],3:[[-.05,-.03,0],[.05,-.03,0],[0,.05,0]],4:[[-.05,-.04,-.04],[.05,-.04,-.04],[0,.05,-.04],[0,0,.06]]};(pat[cnt]||pat[4]).forEach(o=>pel.push([c[0]+o[0]*sp/.34,c[1]+o[1]*sp/.34,c[2]+o[2]*sp/.34]))}
+ if(pel.length){const pm=new THREE.InstancedMesh(sph,new THREE.MeshStandardMaterial({color:0xffb347,emissive:0xb06a10,emissiveIntensity:.6}),pel.length);pm.frustumCulled=false;
+  pel.forEach((q,k)=>{const o=new THREE.Object3D();o.position.set(q[0],q[1],q[2]);o.scale.set(.04,.04,.04);o.updateMatrix();pm.setMatrixAt(k,o.matrix)});pm.instanceMatrix.needsUpdate=true;g.add(pm)}
+ const st=loc(0,0,0),en=loc(n,n,n),sm=new THREE.Mesh(sph,new THREE.MeshBasicMaterial({color:0xffffff}));sm.position.set(st[0],st[1],st[2]);sm.scale.set(.075,.075,.075);g.add(sm);
+ const em=new THREE.Mesh(new THREE.ConeGeometry(1,2,6),new THREE.MeshBasicMaterial({color:0xffd34d}));em.position.set(en[0],en[1]+.06,en[2]);em.scale.set(.05,.06,.05);g.add(em);
+ L.pedM=new THREE.MeshStandardMaterial({color:0xd8d0c0,roughness:.85,emissive:0xffb020,emissiveIntensity:0});
+ const ped=new THREE.Mesh(new THREE.CylinderGeometry(.3,.38,.9,12),L.pedM);ped.position.set(L.pos[0],.45,L.pos[2]);ped.castShadow=ped.receiveShadow=true;scene.add(ped);
+ LATS[i]=L}
+function latPathUpdate(i){const L=LATS[i],P=L.P,pp=(P.solved&&P.sol)?P.sol:(active===i?path:[]);
+ L.pathM.color.set(status=='bad'&&active===i?0xff6a6a:P.solved?0x8dffa0:0xfff2a0);
+ while(L.segs.length<Math.max(0,pp.length-1)){const m=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,6),L.pathM);scene.add(m);L.segs.push(m)}
+ L.segs.forEach((m,k)=>{if(k<pp.length-1){orient(m,L.wp[KL(...pp[k])],L.wp[KL(...pp[k+1])],.028);m.visible=true}else m.visible=false});
+ if(P.solved){L.vm.color.set(0x8dffa0);L.vm.emissive.set(0x2a7a4a)}}
+function latProject(){LATS.forEach(L=>{if(!L)return;if(L.P.solved&&active!==L.i)return;if(Math.hypot(cam.x-L.pos[0],cam.z-L.pos[2])>10)return;
+ for(const k in L.wp){const q=L.wp[k];tmpV.set(q[0],q[1],q[2]).project(camera);L.np[k]=[(tmpV.x+1)/2*W,(1-tmpV.y)/2*H]}
+ const o=L.np[KL(0,0,0)],a=L.np[KL(1,0,0)],b=L.np[KL(0,1,0)],c=L.np[KL(0,0,1)];if(o&&a&&b&&c)L.cs=(Math.hypot(a[0]-o[0],a[1]-o[1])+Math.hypot(b[0]-o[0],b[1]-o[1])+Math.hypot(c[0]-o[0],c[1]-o[1]))/3})}
+function dragLat(x,y){
+ const P=panels[phase][active],L=LATS[active];
+ for(let g=0;g<6;g++){const h=path[path.length-1],hp=L.np[KL(...h)];if(!hp)break;const vx=x-hp[0],vy=y-hp[1],vl=Math.hypot(vx,vy);if(vl<8)break;
+  const vis=new Set(path.map(q=>KL(...q))),prev=path.length>1?KL(...path[path.length-2]):-1;let best=null,bc=.72;
+  for(const nb of latNbrs(P,h)){const k=KL(...nb);if(P.gaps.has(ekL(KL(...h),k)))continue;if(k!=prev&&vis.has(k))continue;const q=L.np[k];if(!q)continue;
+   const cx=q[0]-hp[0],cy=q[1]-hp[1],cl=Math.hypot(cx,cy);if(cl<5)continue;const dot=vx*cx+vy*cy,cos=dot/(vl*cl),t=dot/(cl*cl);if(cos>bc&&t>=.55){bc=cos;best=nb}}
+  if(!best)break;if(KL(...best)==prev)path.pop();else path.push(best)}
+ mark(active)}
 function redraw(i){const pn=PT[i],P=panels[phase][i];if(!pn)return;ctx=pn.c2;ctx.clearRect(0,0,512,512);ctx.fillStyle='#27343e';ctx.fillRect(0,0,512,512);
  const act=i===active;drawPanel(P,pn.LY,act?path:[],act?part:null,act?status:(P.solved?'ok':null),P.solved);pn.tex.needsUpdate=true}
 /* ================= nature path visuals ================= */
@@ -294,15 +365,16 @@ function natPathUpdate(j){const nat=NAT[j];if(!nat)return;const P=panels[phase][
  nat.segs.forEach((m,i)=>{if(i<pp.length-1){orient(m,d.pos[K(...pp[i])],d.pos[K(...pp[i+1])],.055);m.visible=true}else m.visible=false});
  if(P.solved)nat.vineM.color.set(0x8dffa0)}
 /* ================= puzzle interaction ================= */
-const isNat=i=>i>=NREG;
+const isNat=i=>i>=NREG,isLat=i=>{const P=panels[phase][i];return !!(P&&P.kind=='lat')};
 const posOf=n=>isNat(active)?NAT[active-NREG].np[K(...n)]:np(PT[active].LY,n);
 const csOf=()=>isNat(active)?NAT[active-NREG].cs:PT[active].LY.cs;
 function startDrag(i,cx,cy){const P=panels[phase][i];if(!P||P.solved||status||fin)return false;
+ if(P.kind=='lat'){const L=LATS[i];if(!L)return false;const s=L.np[KL(...P.start)];if(!s||Math.hypot(cx-s[0],cy-s[1])>Math.max(24,L.cs*.7))return false;active=i;dragP=true;path=[P.start];part=null;status=null;mark(i);return true}
  let s,cs;if(isNat(i)){const nat=NAT[i-NREG];s=nat.np[K(...P.start)];cs=nat.cs;if(!s)return false}else{s=np(PT[i].LY,P.start);cs=PT[i].LY.cs}
  if(Math.hypot(cx-s[0],cy-s[1])>cs*.95)return false;active=i;dragP=true;path=[P.start];part=null;status=null;mark(i);return true}
-function mark(i){if(isNat(i))natPathUpdate(i-NREG);else dirty.add(i)}
+function mark(i){if(isLat(i))latPathUpdate(i);else if(isNat(i))natPathUpdate(i-NREG);else dirty.add(i)}
 function dragMove(x,y){
- if(!dragP)return;const P=panels[phase][active],cs=csOf(),vis=new Set(path.map(n=>K(...n)));part=null;
+ if(!dragP)return;if(isLat(active)){dragLat(x,y);return}const P=panels[phase][active],cs=csOf(),vis=new Set(path.map(n=>K(...n)));part=null;
  for(let g=0;g<8;g++){
   const h=path[path.length-1],hp=posOf(h);if(!hp)break;const[hx,hy]=hp;
   if(P.L>1&&P.port.some(p=>p[0]==h[1]&&p[1]==h[2])){const o=[1-h[0],h[1],h[2]],op=posOf(o);
@@ -318,7 +390,7 @@ function dragMove(x,y){
 function endDrag(t){
  if(!dragP)return;dragP=false;part=null;const P=panels[phase][active],h=path[path.length-1],a=active;
  if(h[0]==P.end[0]&&h[1]==P.end[1]&&h[2]==P.end[2]){
-  if(check(P,path)){P.solved=1;P.sol=path.slice();status='ok';mark(a);status=null;active=-1;mark(a);refreshCables();flash('#fff3b8')}
+  if((P.kind=='lat'?checkLat:check)(P,path)){P.solved=1;P.sol=path.slice();status='ok';mark(a);status=null;active=-1;mark(a);refreshCables();flash('#fff3b8')}
   else{status='bad';badT=t===undefined?performance.now():t;shake();mark(a)}}
  else{path=[];mark(a);active=-1;mark(a)}}
 function refreshCables(){cableMats.forEach(c=>{if(panels[phase][c.k]&&panels[phase][c.k].solved)c.m.color.set(0x8dffa0)})}
@@ -333,11 +405,11 @@ function natProject(){ // screen positions of every node of nearby nature puzzle
 let pr=Math.min(devicePixelRatio||1,1.75);const prMax=pr;let accT=0,accN=0;
 renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(pr);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 camera=new THREE.PerspectiveCamera(FOV,W/H,.05,700);camera.rotation.order='YXZ';
-function resize(){W=innerWidth;H=innerHeight;renderer.setPixelRatio(pr);renderer.setSize(W,H,false);camera.aspect=W/H;camera.updateProjectionMatrix()}
+function resize(){W=innerWidth;H=innerHeight;renderer.setPixelRatio(pr);renderer.setSize(W,H);camera.aspect=W/H;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 function adapt(dt){accT+=dt;accN++;if(accT>1.2){const avg=accT/accN;if(avg>.027&&pr>.7){pr=Math.max(.7,pr-.15);resize()}else if(avg<.0175&&pr<prMax){pr=Math.min(prMax,pr+.1);resize()}accT=0;accN=0}}
-function newGame(){fin=false;phase=0;shifting=false;portalO=0;panels=[CFG[0].map(gen),CFG[1].map(gen).concat(NCFG.map(gen))];loadPhase();document.getElementById('end').style.opacity=0;document.getElementById('cross').style.display=''}
-function loadPhase(){build(phase);cam={x:32.5,z:6.5,a:0};pitch=0;tgA=0;tgP=0;active=-1;dragP=false;path=[];status=null;portalO=0;makeScene();const h=document.getElementById('hint');h.style.opacity=1;setTimeout(()=>h.style.opacity=0,9000)}
+function newGame(){fin=false;phase=0;shifting=false;portalO=0;panels=[CFG[0].map(gen),CFG[1].map(genLat).concat(NCFG.map(gen))];loadPhase();document.getElementById('end').style.opacity=0;document.getElementById('cross').style.display=''}
+function loadPhase(){build(phase);cam={x:32.5,z:6.5,a:0};pitch=0;tgA=0;tgP=0;active=-1;dragP=false;path=[];status=null;portalO=0;makeScene();const h=document.getElementById('hint');h.textContent=phase?'3차원 격자: 하얀 구슬에서 시작해 금색 뿔까지 드래그 · 걸어 다니며 각도를 바꿔 보세요':'W A S D 이동 · ← → ↑ ↓ (또는 Q E) 시선 · 퍼즐 판을 바라보고 마우스로 선 긋기';h.style.opacity=1;setTimeout(()=>h.style.opacity=0,9000)}
 function free(x,z){const r=.22;return![[-r,-r],[r,-r],[-r,r],[r,r]].some(([a,b])=>solidAt(Math.floor(x+a),Math.floor(z+b)))}
 function update(t,dt){
  let fw=0,st=0,turn=0;
@@ -375,6 +447,7 @@ function sync(t){
  beam.visible=disc.visible=portalO>.02;beam.material.opacity=.32*portalO*(.8+.2*Math.sin(t/200));disc.material.opacity=.7*portalO;
  for(let i=0;i<36;i++){ffPos[i*3]=cam.x+((i*5.7+t*.0006*(1+i%3)+100)%16)-8;ffPos[i*3+1]=.3+((i*.37)%1)*2+Math.sin(t/900+i)*.15;ffPos[i*3+2]=cam.z+((i*3.3+t*.0004*(1+i%2)+100)%16)-8}fireflies.geometry.attributes.position.needsUpdate=true;
  dirty.forEach(i=>redraw(i));dirty.clear();
+ if(LATS.length){latProject();LATS.forEach(L=>{if(!L)return;const d=Math.hypot(cam.x-L.pos[0],cam.z-L.pos[2]);L.pedM.emissiveIntensity=(!L.P.solved&&d<5)?.25+.2*Math.sin(t/240):0})}
  if(NAT.length){natProject();NAT.forEach((nat,j)=>{const near=Math.hypot(cam.x-nat.d.V[0],cam.z-nat.d.V[1]);nat.vineM.emissiveIntensity=panels[phase][nat.idx].solved?.6:(near<4?.25+.25*Math.sin(t/260):0);nat.ring.material.opacity=panels[phase][nat.idx].solved?.25:.55+.25*Math.sin(t/300)})}
  if(frameN%3==0){ndc.set(0,0);ray.setFromCamera(ndc,camera);const hit=ray.intersectObjects(PTm);const hi=hit.length&&hit[0].distance<5?PTm.indexOf(hit[0].object):-1;
   PT.forEach((p,i)=>{p.fm.emissiveIntensity=(i===hi&&!panels[phase][i].solved)?.45+.35*Math.sin(t/220):0})}
@@ -384,15 +457,17 @@ function frame(t){
  const raw=(t-lastT)/1000||0,dt=Math.min(.05,raw);lastT=t;
  if(!fin)update(t,dt);sync(t);renderer.render(scene,camera);adapt(Math.min(raw,.2));requestAnimationFrame(frame)}
 /* ================= input ================= */
+const ptr=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*(W/(r.width||W)),y:(e.clientY-r.top)*(H/(r.height||H))}};
 const KC=['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
 addEventListener('keydown',e=>{if(KC.includes(e.code)){keys[e.code]=true;e.preventDefault()}});
 addEventListener('keyup',e=>{keys[e.code]=false});addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 cv.onpointerdown=e=>{
  cv.setPointerCapture(e.pointerId);if(e.pointerType=='touch')document.getElementById('tp').style.display='block';
  if(fin){if(performance.now()-sT>5000)newGame();return}
- const h=panelHit(e.clientX,e.clientY);if(h&&startDrag(h.i,h.cx,h.cy))return;
- for(let j=0;j<NAT.length;j++){const nat=NAT[j];if(Math.hypot(cam.x-nat.d.V[0],cam.z-nat.d.V[1])>2)continue;natProject();if(startDrag(nat.idx,e.clientX,e.clientY))return}};
-cv.onpointermove=e=>{if(!dragP)return;if(isNat(active)){dragMove(e.clientX,e.clientY);return}const p=planePoint(e.clientX,e.clientY);if(p)dragMove(p.cx,p.cy)};
+ const q=ptr(e),h=panelHit(q.x,q.y);if(h&&startDrag(h.i,h.cx,h.cy))return;
+ for(let j=0;j<NAT.length;j++){const nat=NAT[j];if(Math.hypot(cam.x-nat.d.V[0],cam.z-nat.d.V[1])>2)continue;natProject();if(startDrag(nat.idx,q.x,q.y))return}
+ for(let i=0;i<LATS.length;i++){const L=LATS[i];if(!L||Math.hypot(cam.x-L.pos[0],cam.z-L.pos[2])>8)continue;latProject();if(startDrag(i,q.x,q.y))return}};
+cv.onpointermove=e=>{if(!dragP)return;const q=ptr(e);if(isNat(active)){dragMove(q.x,q.y);return}const p=planePoint(q.x,q.y);if(p)dragMove(p.cx,p.cy)};
 cv.onpointerup=e=>{endDrag()};
 cv.onpointercancel=e=>{endDrag()};
 ['tl','tr','tf'].forEach(k=>{const el=document.getElementById(k);el.onpointerdown=ev=>{keys[k]=true;ev.preventDefault();el.setPointerCapture(ev.pointerId)};el.onpointerup=el.onpointercancel=()=>{keys[k]=false}});
