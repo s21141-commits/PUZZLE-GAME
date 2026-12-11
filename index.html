@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>차원의 섬 3D (테스트: 탑 열림)</title>
+<title>차원의 섬 3D</title>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#cfe9f2;font-family:Georgia,'Noto Serif KR',serif}
@@ -14,7 +14,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#cfe9f2;font-family:Ge
 .tb{position:absolute;bottom:26px;width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.35);border:2px solid rgba(255,255,255,.7);color:#fff;font-size:26px;display:flex;align-items:center;justify-content:center;pointer-events:auto;touch-action:none}
 .sh{animation:sh .35s}@keyframes sh{20%{transform:translateX(-9px)}50%{transform:translateX(9px)}80%{transform:translateX(-4px)}}
 </style></head><body>
-<canvas id="c"></canvas><div id="cross"></div><div id="hint">W A S D 이동 · ← → ↑ ↓ (또는 Q E) 시선 · 퍼즐 판을 바라보고 마우스로 선 긋기 · 3D 블록은 F / G 키로 돌려 보기 · [테스트] 탑이 처음부터 열려 있어요</div><div id="fx"></div><div id="end">탈출!</div>
+<canvas id="c"></canvas><div id="cross"></div><div id="hint">W A S D 이동 · ← → ↑ ↓ (또는 Q E) 시선 · 퍼즐 판을 바라보고 마우스로 선 긋기 · 3D 블록은 F / G 키로 돌려 보기</div><div id="fx"></div><div id="end">탈출!</div>
 <div id="tp"><div class="tb" id="tl" style="left:24px">◀</div><div class="tb" id="tr" style="left:100px">▶</div><div class="tb" id="tf" style="right:24px">▲</div><div class="tb" id="tF" style="right:100px">⟳</div><div class="tb" id="tG" style="right:176px">↻</div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -460,7 +460,7 @@ function resize(){W=innerWidth;H=innerHeight;renderer.setPixelRatio(pr);renderer
 addEventListener('resize',resize);resize();
 function adapt(dt){accT+=dt;accN++;if(accT>1.2){const avg=accT/accN;if(avg>.027&&pr>.7){pr=Math.max(.7,pr-.15);resize()}else if(avg<.0175&&pr<prMax){pr=Math.min(prMax,pr+.1);resize()}accT=0;accN=0}}
 function newGame(){fin=false;phase=0;shifting=false;portalO=0;panels=[CFG[0].map(gen),CFG[1].map(genLat).concat(NCFG.map(gen))];loadPhase();document.getElementById('end').style.opacity=0;document.getElementById('cross').style.display=''}
-function loadPhase(){build(phase);GT.forEach(g=>{if(g.cells[0][0]==32&&g.cells[0][1]==29){g.need=[];g.o=1}});cam={x:32.5,z:25.5,a:0};pitch=0;tgA=0;tgP=0;active=-1;dragP=false;path=[];status=null;portalO=0;makeScene();const h=document.getElementById('hint');h.textContent=phase?'3D 블록: 하얀 구슬에서 금색 뿔까지 겉면을 따라 드래그 · 놓아도 선이 남아요 · F / G 로 블록 돌리기 · [테스트] 탑 열림':'W A S D 이동 · ← → ↑ ↓ (또는 Q E) 시선 · 퍼즐 판을 바라보고 마우스로 선 긋기 · [테스트] 탑 열림';h.style.opacity=1;setTimeout(()=>h.style.opacity=0,9000)}
+function loadPhase(){build(phase);cam={x:32.5,z:6.5,a:0};pitch=0;tgA=0;tgP=0;active=-1;dragP=false;path=[];status=null;portalO=0;makeScene();const h=document.getElementById('hint');h.textContent=phase?'3D 블록: 하얀 구슬에서 금색 뿔까지 겉면을 따라 드래그 · 놓아도 선이 남아요 · F / G 로 블록 돌리기':'W A S D 이동 · ← → ↑ ↓ (또는 Q E) 시선 · 퍼즐 판을 바라보고 마우스로 선 긋기';h.style.opacity=1;setTimeout(()=>h.style.opacity=0,9000)}
 function free(x,z){const r=.22;return![[-r,-r],[r,-r],[-r,r],[r,r]].some(([a,b])=>solidAt(Math.floor(x+a),Math.floor(z+b)))}
 function update(t,dt){
  let fw=0,st=0,turn=0;
